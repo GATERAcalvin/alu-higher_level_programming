@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Unittests for the Square class."""
 import io
+import os
 import unittest
 from contextlib import redirect_stdout
 from models.base import Base
@@ -13,6 +14,83 @@ class TestSquare(unittest.TestCase):
 
     def setUp(self):
         Base._Base__nb_objects = 0
+
+    def tearDown(self):
+        for name in ("Rectangle.json", "Square.json"):
+            if os.path.exists(name):
+                os.remove(name)
+
+    def test_save_to_file_none(self):
+        Square.save_to_file(None)
+        with open("Square.json") as f:
+            self.assertEqual(f.read(), "[]")
+
+    def test_save_to_file_empty(self):
+        Square.save_to_file([])
+        with open("Square.json") as f:
+            self.assertEqual(f.read(), "[]")
+
+    def test_save_to_file_one(self):
+        s = Square(5, 1, 2, 3)
+        Square.save_to_file([s])
+        with open("Square.json") as f:
+            self.assertEqual(Square.from_json_string(f.read()),
+                             [s.to_dictionary()])
+
+    def test_save_to_file_two(self):
+        Square.save_to_file([Square(1, 0, 0, 1), Square(2, 0, 0, 2)])
+        with open("Square.json") as f:
+            self.assertEqual(len(Square.from_json_string(f.read())), 2)
+
+    def test_save_to_file_overwrite(self):
+        Square.save_to_file([Square(1, 0, 0, 1), Square(2, 0, 0, 2)])
+        Square.save_to_file([Square(3, 0, 0, 3)])
+        with open("Square.json") as f:
+            self.assertEqual(len(Square.from_json_string(f.read())), 1)
+
+    def test_save_to_file_no_arg(self):
+        with self.assertRaises(TypeError):
+            Square.save_to_file()
+
+    def test_to_json_string(self):
+        self.assertEqual(Square.to_json_string(None), "[]")
+        self.assertEqual(Square.to_json_string([]), "[]")
+        d = Square(1, 0, 0, 1).to_dictionary()
+        self.assertEqual(Square.from_json_string(
+            Square.to_json_string([d])), [d])
+
+    def test_from_json_string(self):
+        self.assertEqual(Square.from_json_string(None), [])
+        self.assertEqual(Square.from_json_string(""), [])
+        self.assertEqual(Square.from_json_string('[{"id": 1}]'),
+                         [{"id": 1}])
+
+    def test_create(self):
+        s1 = Square(3, 1, 2, 7)
+        s2 = Square.create(**s1.to_dictionary())
+        self.assertEqual(str(s1), str(s2))
+        self.assertIsNot(s1, s2)
+        self.assertNotEqual(s1, s2)
+
+    def test_create_partial(self):
+        self.assertEqual(str(Square.create(id=4, size=2)),
+                         "[Square] (4) 0/0 - 2")
+
+    def test_load_from_file_missing(self):
+        self.assertEqual(Square.load_from_file(), [])
+
+    def test_load_from_file(self):
+        s1 = Square(5, 0, 0, 1)
+        s2 = Square(7, 9, 1, 2)
+        Square.save_to_file([s1, s2])
+        out = Square.load_from_file()
+        self.assertEqual([str(s) for s in out], [str(s1), str(s2)])
+        self.assertIsInstance(out[0], Square)
+        self.assertIsNot(out[0], s1)
+
+    def test_load_from_file_empty(self):
+        Square.save_to_file(None)
+        self.assertEqual(Square.load_from_file(), [])
 
     def test_inheritance(self):
         s = Square(1)

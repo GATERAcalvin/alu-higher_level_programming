@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Unittests for the Rectangle class."""
 import io
+import os
 import unittest
 from contextlib import redirect_stdout
 from models.base import Base
@@ -20,6 +21,83 @@ class TestRectangle(unittest.TestCase):
 
     def setUp(self):
         Base._Base__nb_objects = 0
+
+    def tearDown(self):
+        for name in ("Rectangle.json", "Rectangle.json"):
+            if os.path.exists(name):
+                os.remove(name)
+
+    def test_save_to_file_none(self):
+        Rectangle.save_to_file(None)
+        with open("Rectangle.json") as f:
+            self.assertEqual(f.read(), "[]")
+
+    def test_save_to_file_empty(self):
+        Rectangle.save_to_file([])
+        with open("Rectangle.json") as f:
+            self.assertEqual(f.read(), "[]")
+
+    def test_save_to_file_one(self):
+        s = Rectangle(5, 4, 1, 2, 3)
+        Rectangle.save_to_file([s])
+        with open("Rectangle.json") as f:
+            self.assertEqual(Rectangle.from_json_string(f.read()),
+                             [s.to_dictionary()])
+
+    def test_save_to_file_two(self):
+        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1), Rectangle(2, 2, 0, 0, 2)])
+        with open("Rectangle.json") as f:
+            self.assertEqual(len(Rectangle.from_json_string(f.read())), 2)
+
+    def test_save_to_file_overwrite(self):
+        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1), Rectangle(2, 2, 0, 0, 2)])
+        Rectangle.save_to_file([Rectangle(3, 3, 0, 0, 3)])
+        with open("Rectangle.json") as f:
+            self.assertEqual(len(Rectangle.from_json_string(f.read())), 1)
+
+    def test_save_to_file_no_arg(self):
+        with self.assertRaises(TypeError):
+            Rectangle.save_to_file()
+
+    def test_to_json_string(self):
+        self.assertEqual(Rectangle.to_json_string(None), "[]")
+        self.assertEqual(Rectangle.to_json_string([]), "[]")
+        d = Rectangle(1, 1, 0, 0, 1).to_dictionary()
+        self.assertEqual(Rectangle.from_json_string(
+            Rectangle.to_json_string([d])), [d])
+
+    def test_from_json_string(self):
+        self.assertEqual(Rectangle.from_json_string(None), [])
+        self.assertEqual(Rectangle.from_json_string(""), [])
+        self.assertEqual(Rectangle.from_json_string('[{"id": 1}]'),
+                         [{"id": 1}])
+
+    def test_create(self):
+        s1 = Rectangle(3, 4, 1, 2, 7)
+        s2 = Rectangle.create(**s1.to_dictionary())
+        self.assertEqual(str(s1), str(s2))
+        self.assertIsNot(s1, s2)
+        self.assertNotEqual(s1, s2)
+
+    def test_create_partial(self):
+        self.assertEqual(str(Rectangle.create(id=4, width=2, height=3)),
+                         "[Rectangle] (4) 0/0 - 2/3")
+
+    def test_load_from_file_missing(self):
+        self.assertEqual(Rectangle.load_from_file(), [])
+
+    def test_load_from_file(self):
+        s1 = Rectangle(5, 6, 0, 0, 1)
+        s2 = Rectangle(7, 8, 1, 1, 2)
+        Rectangle.save_to_file([s1, s2])
+        out = Rectangle.load_from_file()
+        self.assertEqual([str(s) for s in out], [str(s1), str(s2)])
+        self.assertIsInstance(out[0], Rectangle)
+        self.assertIsNot(out[0], s1)
+
+    def test_load_from_file_empty(self):
+        Rectangle.save_to_file(None)
+        self.assertEqual(Rectangle.load_from_file(), [])
 
     def test_is_base(self):
         self.assertIsInstance(Rectangle(1, 1), Base)
