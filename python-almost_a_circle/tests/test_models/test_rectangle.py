@@ -45,12 +45,14 @@ class TestRectangle(unittest.TestCase):
                              [s.to_dictionary()])
 
     def test_save_to_file_two(self):
-        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1), Rectangle(2, 2, 0, 0, 2)])
+        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1),
+                                Rectangle(2, 2, 0, 0, 2)])
         with open("Rectangle.json") as f:
             self.assertEqual(len(Rectangle.from_json_string(f.read())), 2)
 
     def test_save_to_file_overwrite(self):
-        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1), Rectangle(2, 2, 0, 0, 2)])
+        Rectangle.save_to_file([Rectangle(1, 1, 0, 0, 1),
+                                Rectangle(2, 2, 0, 0, 2)])
         Rectangle.save_to_file([Rectangle(3, 3, 0, 0, 3)])
         with open("Rectangle.json") as f:
             self.assertEqual(len(Rectangle.from_json_string(f.read())), 1)
