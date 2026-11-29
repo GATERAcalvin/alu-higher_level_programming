@@ -1,0 +1,50 @@
+The ``0-add_integer`` module
+============================
+
+Using ``add_integer``
+---------------------
+
+>>> add_integer = __import__('0-add_integer').add_integer
+
+Two integers:
+
+>>> add_integer(1, 2)
+3
+
+A negative integer:
+
+>>> add_integer(100, -2)
+98
+
+The default value of b is 98:
+
+>>> add_integer(2)
+100
+
+A float is casted to an integer:
+
+>>> add_integer(100.3, -2)
+98
+
+Two floats:
+
+>>> add_integer(2.9, 3.9)
+5
+
+b is not a number:
+
+>>> add_integer(4, "School")
+Traceback (most recent call last):
+TypeError: b must be an integer
+
+a is not a number:
+
+>>> add_integer(None)
+Traceback (most recent call last):
+TypeError: a must be an integer
+
+No argument at all:
+
+>>> add_integer()
+Traceback (most recent call last):
+TypeError: add_integer() missing 1 required positional argument: 'a'

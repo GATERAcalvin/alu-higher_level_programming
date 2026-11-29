@@ -1,0 +1,42 @@
+The ``5-text_indentation`` module
+=================================
+
+>>> text_indentation = __import__('5-text_indentation').text_indentation
+
+Each of . ? and : is followed by two new lines, spaces after them are removed:
+
+>>> text_indentation("Hello. How are you? Fine: thanks.")
+Hello.
+<BLANKLINE>
+How are you?
+<BLANKLINE>
+Fine:
+<BLANKLINE>
+thanks.
+<BLANKLINE>
+
+A text without those characters is printed as it is:
+
+>>> text_indentation("No special characters")
+No special characters
+
+Spaces at the beginning and the end are removed:
+
+>>> text_indentation("   Hello world   ")
+Hello world
+
+The text is not a string:
+
+>>> text_indentation(12)
+Traceback (most recent call last):
+TypeError: text must be a string
+
+>>> text_indentation(None)
+Traceback (most recent call last):
+TypeError: text must be a string
+
+No argument:
+
+>>> text_indentation()
+Traceback (most recent call last):
+TypeError: text_indentation() missing 1 required positional argument: 'text'

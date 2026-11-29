@@ -1,0 +1,51 @@
+The ``4-print_square`` module
+=============================
+
+>>> print_square = __import__('4-print_square').print_square
+
+A square of size 4:
+
+>>> print_square(4)
+####
+####
+####
+####
+
+A square of size 1:
+
+>>> print_square(1)
+#
+
+Size 0 prints nothing:
+
+>>> print_square(0)
+
+A negative size:
+
+>>> print_square(-1)
+Traceback (most recent call last):
+ValueError: size must be >= 0
+
+A float size:
+
+>>> print_square(3.5)
+Traceback (most recent call last):
+TypeError: size must be an integer
+
+A negative float is a TypeError too:
+
+>>> print_square(-3.5)
+Traceback (most recent call last):
+TypeError: size must be an integer
+
+A string size:
+
+>>> print_square("3")
+Traceback (most recent call last):
+TypeError: size must be an integer
+
+No argument:
+
+>>> print_square()
+Traceback (most recent call last):
+TypeError: print_square() missing 1 required positional argument: 'size'
