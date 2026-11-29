@@ -9,7 +9,7 @@ if __name__ == "__main__":
     cur = db.cursor()
     cur.execute("SELECT cities.name FROM cities "
                 "INNER JOIN states ON cities.state_id = states.id "
-                "WHERE states.name = %s ORDER BY cities.id ASC",
+                "WHERE states.name = BINARY %s ORDER BY cities.id ASC",
                 (sys.argv[4],))
     print(", ".join([row[0] for row in cur.fetchall()]))
     cur.close()
